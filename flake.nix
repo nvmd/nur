@@ -23,7 +23,7 @@
       # without this `nix flake check` will fail for unfree packages
       # use this to explicitly declare ours, to avoid blindly allowing
       # everything unfree in `pkgss`
-      allowedUnfree = [ ];
+      allowedUnfree = [ "futo-notes-server" ];
 
       pkgss = forAllSystems (
         system:
