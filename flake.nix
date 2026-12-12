@@ -20,8 +20,20 @@
         unstable = nixpkgs-unstable;
       };
 
+      # without this `nix flake check` will fail for unfree packages
+      # use this to explicitly declare ours, to avoid blindly allowing
+      # everything unfree in `pkgss`
+      allowedUnfree = [ ];
+
       pkgss = forAllSystems (
-        system: lib.mapAttrs (_: channel: import channel { inherit system; }) channels
+        system:
+        lib.mapAttrs (
+          _: channel:
+          import channel {
+            inherit system;
+            config.allowUnfreePredicate = pkg: lib.elem (lib.getName pkg) allowedUnfree;
+          }
+        ) channels
       );
 
       # default channel backs `legacyPackages`, `packages`, `devShells` and the
