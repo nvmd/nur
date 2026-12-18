@@ -15,8 +15,8 @@ digest = "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6
 # https://hub.docker.com/r/nodered/node-red/tags
 [node-red]
 repository = "nodered/node-red"
-tag = "4.1.18-22"
-digest = "sha256:8a6be131ef9adc4283bbac0c03429db071c52154c11db011773c6cfe26608f98"
+tag = "4.1.19-22"
+digest = "sha256:c37468ea75278322d8ef07fda3686497d554713e1353a553ae061b8e298f7d4d"
 
 # https://hub.docker.com/r/jellyfin/jellyfin/tags
 [jellyfin]
