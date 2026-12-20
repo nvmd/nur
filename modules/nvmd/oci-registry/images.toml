@@ -33,5 +33,5 @@ digest = "sha256:c983feb402213102f5e07dc75df515722ec6f43dc4bef2416cee34d49a699cf
 # https://hub.docker.com/r/lissy93/dashy/tags
 [dashy]
 repository = "lissy93/dashy"
-tag = "4.10.4"
-digest = "sha256:81813f4ed4fc18dd57e2e28658c0c7224177dfba976bfcdb276f353f497ee2e3"
+tag = "4.10.7"
+digest = "sha256:ce444970dd9346ad95c055d9219f74774aede832a9f7f8a74a647317d3d4b50a"
