@@ -9,8 +9,8 @@ digest = "sha256:14657b22a2a406c7f33bf4884c6bef5ae69ac328fd9e8df183adccd9b28f1c9
 # https://github.com/home-assistant/core/pkgs/container/home-assistant/versions?filters%5Bversion_type%5D=tagged
 [home-assistant]
 repository = "ghcr.io/home-assistant/home-assistant"
-tag = "2026.12.2"
-digest = "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d"
+tag = "2026.12.3"
+digest = "sha256:fa89e5dd48140095bf5294949a4c8fdf5fd1bcf25bd2ef5b94638a68a140bbae"
 
 # https://hub.docker.com/r/nodered/node-red/tags
 [node-red]
