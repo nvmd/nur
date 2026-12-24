@@ -6,6 +6,7 @@
   self,
 }:
 {
+  bluetooth-pan = import ./bluetooth-pan { inherit pkgs nixpkgsLib self; };
   mktxp = import ./mktxp { inherit pkgs nixpkgsLib self; };
   oci-registry = import ./oci-registry { inherit pkgs nixpkgsLib self; };
 }
