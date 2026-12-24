@@ -189,6 +189,10 @@ in
       };
     };
 
+    # a crash would leave the PAN down because bluetoothd's unit has
+    # no Restart= for some reason
+    systemd.services.bluetooth.serviceConfig.Restart = lib.mkDefault "on-failure";
+
     systemd.network = {
       enable = true;
       netdevs."40-${cfg.bridge}".netdevConfig = {

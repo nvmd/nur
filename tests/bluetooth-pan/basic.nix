@@ -137,6 +137,11 @@ pkgs.testers.runNixOSTest {
         client.succeed("nc -z -w 10 10.0.1.1 22")
 
 
+    def disconnect_pan(host):
+        bluez_call(device_path(addresses[host.name]), "Network1", "Disconnect")
+        client.wait_until_fails("ip link show bnep0", timeout=timedelta(seconds=60))
+
+
     start_all()
     client.wait_for_unit("btvirt-forward.service")
     addresses = {}
@@ -151,5 +156,15 @@ pkgs.testers.runNixOSTest {
     with subtest("just-works: a device pairs without a PIN and reaches the host over the PAN"):
         pair(justworks)
         connect_pan(justworks)
+
+    with subtest("bluetoothd crash: the PAN units restart and a new connection is accepted"):
+        justworks.succeed("systemctl kill --signal=SIGKILL bluetooth.service")
+        justworks.wait_until_succeeds("test \"$(systemctl show -P NRestarts bluetooth.service)\" -ge 1", timeout=timedelta(seconds=60))
+        wait_for_pan_units(justworks)
+        # the kernel keeps the BNEP session of the existing connection;
+        # a new connection needs the NAP registered again
+        disconnect_pan(justworks)
+        connect_pan(justworks)
+        disconnect_pan(justworks)
   '';
 }
