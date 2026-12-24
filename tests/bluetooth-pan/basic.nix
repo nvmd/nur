@@ -157,6 +157,9 @@ pkgs.testers.runNixOSTest {
         pair(justworks)
         connect_pan(justworks)
 
+    with subtest("isolated clients: networkd isolates the client port that bluetoothd added to the bridge"):
+        justworks.succeed("bridge -d link show dev bnep0 | grep -q 'isolated on'")
+
     with subtest("bluetoothd crash: the PAN units restart and a new connection is accepted"):
         justworks.succeed("systemctl kill --signal=SIGKILL bluetooth.service")
         justworks.wait_until_succeeds("test \"$(systemctl show -P NRestarts bluetooth.service)\" -ge 1", timeout=timedelta(seconds=60))

@@ -67,8 +67,8 @@ in
         Whether to enable the Bluetooth PAN network access point (NAP):
         * Bluetooth clients pair with the host, connecting to its
           personal area network (PAN)
-        * only the host and the PAN are reachable, no traffic routes are
-          announced
+        * only the host and the PAN (when `.isolateClients = false`) are
+          reachable, no traffic routes are announced
 
         The module enables systemd-networkd for the bridge and its ports, none
         of them required for online.
@@ -81,7 +81,8 @@ in
         - bridge (`pan0`) is created and configured by systemd-networkd:
           address and DHCP server
         - bluetoothd creates one `bnepN` interface per connected client and
-          adds it to the bridge. networkd keeps it there (`Bridge=`)
+          adds it to the bridge. networkd keeps it there (`Bridge=`) and sets
+          its isolation
       '';
     };
 
@@ -117,6 +118,17 @@ in
         Whether systemd-networkd runs a DHCP server on the bridge. It announces
         neither a router nor DNS servers: clients reach the host's subnet only
         and keep their own default route.
+      '';
+    };
+
+    isolateClients = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Whether connected clients are isolated from each other:
+        - `true`: the bridge forwards no traffic between two client ports.
+          Clients still reach the host.
+        - `false`: all clients share one network segment.
       '';
     };
 
@@ -218,6 +230,7 @@ in
       networks."40-bnep" = {
         matchConfig.Name = "bnep*";
         networkConfig.Bridge = cfg.bridge;
+        bridgeConfig.Isolated = cfg.isolateClients;
         linkConfig.RequiredForOnline = "no";
       };
     };
