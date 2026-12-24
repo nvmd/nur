@@ -92,12 +92,15 @@ pkgs.testers.runNixOSTest {
       };
 
     justworks = host { };
+
+    # the controller stays off until the test powers it on
+    poweroff = host { powerOnBoot = false; };
   };
 
   testScript = ''
     from datetime import timedelta
 
-    hosts = [justworks]
+    hosts = [justworks, poweroff]
 
 
     def adapter_address(machine):
@@ -150,7 +153,7 @@ pkgs.testers.runNixOSTest {
         addresses[machine.name] = adapter_address(machine)
     for host in hosts:
         wait_for_pan_units(host)
-    for machine in [client] + hosts:
+    for machine in [client, justworks]:
         machine.wait_until_succeeds("busctl get-property org.bluez /org/bluez/hci0 org.bluez.Adapter1 Powered | grep -q true", timeout=timedelta(seconds=120))
 
     with subtest("just-works: a device pairs without a PIN and reaches the host over the PAN"):
@@ -169,5 +172,11 @@ pkgs.testers.runNixOSTest {
         disconnect_pan(justworks)
         connect_pan(justworks)
         disconnect_pan(justworks)
+
+    with subtest("powerOnBoot = false: the PAN starts and leaves the controller off, a device pairs once it is on"):
+        poweroff.succeed("busctl get-property org.bluez /org/bluez/hci0 org.bluez.Adapter1 Powered | grep -q false")
+        poweroff.succeed("bluetoothctl power on")
+        pair(poweroff)
+        connect_pan(poweroff)
   '';
 }

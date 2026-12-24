@@ -5,15 +5,21 @@
 # bondable, so the settings made here hold from the first pairing on.
 #
 # 1. wait until bluetoothd has published the adapter on D-Bus
-# 2. power the controller on
+# 2. power the controller on, or with --leave-off, leave a controller that is
+#    off off (powerOnBoot = false)
 # 3. make sure Secure Simple Pairing (SSP) is on: just-works pairing uses it
 #
-# usage: bluetooth-pan-adapter-prepare <adapter>, e.g. hci0
+# usage: bluetooth-pan-adapter-prepare <adapter> [--leave-off]
+# <adapter> is the controller, e.g. hci0
 
 # for a failing command inside $(...) to end the script too
 shopt -s inherit_errexit
 
 adapter=$1
+leave_off=no
+if [ "${2:-}" = --leave-off ]; then
+  leave_off=yes
+fi
 adapter_path=/org/bluez/$adapter
 wanted_ssp=on
 
@@ -27,6 +33,10 @@ is_published() {
   # using the Powered property because it's always there, when the adapter
   # is published. we don't care about the actual property value
   get_adapter_property Powered >/dev/null 2>&1
+}
+
+is_powered() {
+  [ "$(get_adapter_property Powered)" = "b true" ]
 }
 
 # bluetoothd answers a Powered change when the controller has done it. It
@@ -79,7 +89,15 @@ until is_published; do
   sleep 1
 done
 
-# 2. when the controller is off, bluetoothd's initialization ends with
+# 2. with --leave-off, a controller that is off stays off. It takes the SSP
+# setting when it is powered on
+if [ "$leave_off" = yes ] && ! is_powered; then
+  set_ssp "$wanted_ssp"
+  check_ssp
+  exit 0
+fi
+
+# when the controller is off, bluetoothd's initialization ends with
 # powering it on (AutoEnable), or this change follows it
 set_powered true
 

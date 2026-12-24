@@ -121,6 +121,23 @@ in
       '';
     };
 
+    powerOnBoot = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Whether the Bluetooth controller is powered on at boot. Sets
+        `hardware.bluetooth.powerOnBoot`.
+
+        * With `true`, the PAN's pairing agent also powers the controller on
+          whenever it starts.
+        * With `false`, a controller that is off stays off: the PAN is available
+          while something else has powered the controller on (e.g.
+          `bluetoothctl power on`).
+          bluetoothd powers the controller off when it stops, so it is off again
+          after a restart of bluetoothd.
+      '';
+    };
+
     isolateClients = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -185,6 +202,7 @@ in
     hardware.bluetooth = {
       # bluetoothd provides the NAP and the pairing
       enable = true;
+      inherit (cfg) powerOnBoot;
 
       disabledPlugins = lib.optionals cfg.disableInputPlugins [
         "input"
@@ -264,7 +282,11 @@ in
       {
         description = "Bluetooth pairing agent for the PAN";
         serviceConfig = {
-          ExecStartPre = "${lib.getExe adapterPrepare} ${cfg.adapter}";
+          ExecStartPre =
+            let
+              options = lib.cli.toCommandLineShellGNU { } { leave-off = !cfg.powerOnBoot; };
+            in
+            "${lib.getExe adapterPrepare} ${cfg.adapter} ${options}";
           ExecStart = "${pkgs.bluez-tools}/bin/bt-agent --capability=NoInputNoOutput";
           Restart = "on-failure";
           RestartSec = 3;
